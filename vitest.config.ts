@@ -1,5 +1,8 @@
 import { defineConfig } from "vitest/config";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const configDirectory = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineConfig({
   test: {
@@ -11,10 +14,13 @@ export default defineConfig({
   },
   resolve: {
     extensions: [".ts", ".tsx", ".js", ".jsx", ".mjs"],
-    alias: {
-      "@": resolve(__dirname, "./dist"),
-      "~": resolve(__dirname, "./dist"),
-      "../../src": resolve(__dirname, "./dist"),
-    },
+    alias: [
+      { find: "@", replacement: resolve(configDirectory, "./dist") },
+      { find: "~", replacement: resolve(configDirectory, "./dist") },
+      {
+        find: /^\.\.\/\.\.\/src/,
+        replacement: resolve(configDirectory, "./dist"),
+      },
+    ],
   },
 });

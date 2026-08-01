@@ -17,15 +17,18 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: "18"
+          node-version: "24"
           cache: "npm"
 
       - name: Install dependencies
         run: npm ci
 
+      - name: Build CLI
+        run: npm run build
+
       - name: Run performance checks
         run: |
-          npx vantage check || true
+          node dist/index.js check || true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -35,7 +38,7 @@ jobs:
       - name: Post results to PR
         if: github.event_name == 'pull_request'
         run: |
-          npx vantage github --post-comment
+          node dist/index.js github --post-comment
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -44,7 +47,7 @@ jobs:
       - name: Set status check
         if: github.event_name == 'pull_request'
         run: |
-          npx vantage github --set-status
+          node dist/index.js github --set-status
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
